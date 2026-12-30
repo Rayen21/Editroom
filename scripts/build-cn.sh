@@ -50,10 +50,13 @@ SDK="$(xcrun --show-sdk-path)"
 for candidate in "$(dirname "$SDK")"/MacOSX26.*.sdk; do
   [ -d "$candidate" ] && SDK="$candidate"
 done
+# Optimise per file, the way Xcode's Release builds do: v1.7.2's denser expressions (the export-resume
+# check in SelfTest, pickIndices in SceneTags, SourceColor's matrix maths) exceed the type-checker's time
+# budget in a single whole-module pass, so -whole-module-optimization is left out here.
 xcrun swiftc \
   -module-name Editroom -parse-as-library -swift-version 5 \
   -target arm64-apple-macos14.0 -sdk "$SDK" \
-  -O -whole-module-optimization -D NO_GENERABLE_MACROS -D NO_SDK_27 -D EDITROOM_CN \
+  -O -D NO_GENERABLE_MACROS -D NO_SDK_27 -D EDITROOM_CN \
   -Xlinker -rpath -Xlinker @executable_path/../Frameworks \
   -o "$APP/Contents/MacOS/Editroom" \
   "$@"
