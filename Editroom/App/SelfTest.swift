@@ -3632,7 +3632,12 @@ enum SelfTest {
             let hurt = await run("resume_hurt.mp4", [0: .stuck, 37: .stuck, 61: .failed, 90: .stuck])
             let a = await frames(plain.url), b = await frames(hurt.url)
             let timesOK = !a.times.isEmpty && a.times.count == b.times.count && zip(a.times, b.times).allSatisfy { abs($0 - $1) < 1e-4 }
-            let apart = zip(a.looks, b.looks).map { p, q in Double(zip(p, q).reduce(0) { $0 + abs($1.0 - $1.1) }) / Double(max(1, p.count)) }.max() ?? 999
+            // Split into steps: the one-liner exceeds the type-checker's time budget under swiftc.
+            let diffs: [Double] = zip(a.looks, b.looks).map { p, q in
+                let d = zip(p, q).reduce(0) { $0 + abs($1.0 - $1.1) }
+                return Double(d) / Double(max(1, p.count))
+            }
+            let apart = diffs.max() ?? 999
             let soundOK = a.sound > 0 && abs(a.sound - b.sound) < 0.001
             let dead = await run("resume_dead.mp4", [20: .dead])
             let gone = !dead.ok && !FileManager.default.fileExists(atPath: dead.url.path)
