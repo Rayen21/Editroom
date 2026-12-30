@@ -153,3 +153,19 @@ ChatGPT 应用
 在 GitHub 查看版本
 === Development
 开发版
+
+# 软件更新：中文版手工检查更新源，只告知不安装
+=== You're up to date!
+已是最新版本！
+=== A new version is available
+有新版本可用
+=== Couldn't check for updates
+无法检查更新
+=== Version \(current) is the newest in the feed.
+当前版本 \(current) 就是更新源里的最新版。
+=== Version \(newer.version) (you have \(current)).\n\n\(newer.changes)\n\nThe Chinese edition is updated by rebuilding it from source.
+新版本 \(newer.version)（你用的是 \(current)）。\n\n\(newer.changes)\n\n中文版通过从源码重新构建来更新。
+=== Open the release page
+打开发布页面
+=== Not now
+稍后

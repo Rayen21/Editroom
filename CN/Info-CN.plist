@@ -15,6 +15,10 @@
 	<!-- Its own identity, so the original Editroom keeps its settings and stays the app that opens .room files. -->
 	<key>CFBundleIdentifier</key>
 	<string>com.wonderassembly.EditroomCN</string>
+	<!-- Where the Chinese edition's own update check looks: the same appcast the original checks. The check
+	     reads it and reports a newer version with its release page; it never installs one (no Sparkle here). -->
+	<key>SUFeedURL</key>
+	<string>https://raw.githubusercontent.com/robbietilton/Editroom/main/appcast.xml</string>
 	<key>CFBundleName</key>
 	<string>Editroom CN</string>
 	<key>CFBundleDisplayName</key>

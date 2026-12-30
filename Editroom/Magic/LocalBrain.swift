@@ -377,7 +377,7 @@ enum LocalBrain {
         let words = Transcript.tokens(request).filter { $0.count >= 3 && !Self.notThings.contains($0) }
         let named = media.filter { a in pointed.contains(a.id) || Self.named(in: request, media: [a]).count == 1 }
             + showing(words, in: media, shows: shows).filter { a in !pointed.contains(a.id) && Self.named(in: request, media: [a]).count != 1 }
-        #if canImport(FoundationModels) && !NO_GENERABLE_MACROS
+        #if canImport(FoundationModels)
         if #available(macOS 26, *), available {
             let session = LanguageModelSession(instructions: """
             You turn a person's request for editing their video into settings. Set a field ONLY if their \
@@ -413,11 +413,7 @@ enum LocalBrain {
             }
         }
         #endif
-        #if NO_GENERABLE_MACROS
-        throw Failure(message: "This build can't read a described edit: ask Claude or ChatGPT instead.")
-        #else
         throw Failure(message: unavailableReason ?? "Apple Intelligence isn't available.")
-        #endif
     }
 }
 
@@ -443,5 +439,56 @@ struct RecipeOut {
     var cannotDo: String
     @Guide(description: "If they name media files: only (use just those), remove (take those out), or unchanged", .anyOf(["unchanged", "only", "remove"]))
     var mediaAction: String
+}
+#elseif canImport(FoundationModels)
+/// The same shape without the macros: their compiler plugin, FoundationModelsMacros, ships with Xcode only, so
+/// a build made with just the Command Line Tools (NO_GENERABLE_MACROS) conforms Generable by hand below. The
+/// schema carries the same descriptions and guides the macros would have written into the sources.
+@available(macOS 26, *)
+struct RecipeOut {
+    var seconds: Int
+    var pace: String
+    var look: String
+    var music: String
+    var frame: String
+    var cannotDo: String
+    var mediaAction: String
+}
+
+@available(macOS 26, *)
+extension RecipeOut: Generable {
+    init(_ content: GeneratedContent) throws {
+        seconds = try content.value(forProperty: "seconds")
+        pace = try content.value(forProperty: "pace")
+        look = try content.value(forProperty: "look")
+        music = try content.value(forProperty: "music")
+        frame = try content.value(forProperty: "frame")
+        cannotDo = try content.value(forProperty: "cannotDo")
+        mediaAction = try content.value(forProperty: "mediaAction")
+    }
+
+    var generatedContent: GeneratedContent {
+        GeneratedContent(properties: ["seconds": seconds, "pace": pace, "look": look, "music": music,
+                                      "frame": frame, "cannotDo": cannotDo, "mediaAction": mediaAction])
+    }
+
+    static var generationSchema: GenerationSchema {
+        GenerationSchema(type: RecipeOut.self, description: "Settings for editing a video, from the person's request", properties: [
+            GenerationSchema.Property(name: "seconds", description: "How long the video should be, in seconds; 0 if they didn't say",
+                                      type: Int.self, guides: [GenerationGuide<Int>.range(0...900)]),
+            GenerationSchema.Property(name: "pace", description: "Pacing: calm (longer, slower shots), fast (short, punchy shots), or unchanged",
+                                      type: String.self, guides: [GenerationGuide<String>.anyOf(["unchanged", "calm", "fast"])]),
+            GenerationSchema.Property(name: "look", description: "One color look for every shot, none to take looks off, or unchanged",
+                                      type: String.self, guides: [GenerationGuide<String>.anyOf(["unchanged", "none", "Warm film", "Golden hour", "Film print", "Teal and orange", "Pastel", "Bleach bypass", "Mono", "Cool night", "Faded"])]),
+            GenerationSchema.Property(name: "music", description: "Music: off to remove it, add to put a song from their library under it, or unchanged",
+                                      type: String.self, guides: [GenerationGuide<String>.anyOf(["unchanged", "off", "add"])]),
+            GenerationSchema.Property(name: "frame", description: "Frame shape: vertical (for phones, Reels, TikTok, Shorts), horizontal, square, or unchanged",
+                                      type: String.self, guides: [GenerationGuide<String>.anyOf(["unchanged", "vertical", "horizontal", "square"])]),
+            GenerationSchema.Property(name: "cannotDo", description: "What they asked for that these settings can't do, in a few plain words; empty if nothing",
+                                      type: String.self),
+            GenerationSchema.Property(name: "mediaAction", description: "If they name media files: only (use just those), remove (take those out), or unchanged",
+                                      type: String.self, guides: [GenerationGuide<String>.anyOf(["unchanged", "only", "remove"])]),
+        ])
+    }
 }
 #endif

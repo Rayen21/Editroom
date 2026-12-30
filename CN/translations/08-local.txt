@@ -246,7 +246,6 @@ Editroom 还在聆听你的片段。请稍后再试。
 要用描述来剪辑，需要 macOS 26 或更高版本并支持苹果智能。
 === Turn on Apple Intelligence in System Settings to describe what you want.
 请在系统设置里打开苹果智能，才能用描述来剪辑。
-=== This build can't read a described edit: ask Claude or ChatGPT instead.
-这个版本无法读懂描述式的要求：请改用 Claude 或 ChatGPT。
+
 === \(shots)+ shots
 \(shots)+ 个镜头

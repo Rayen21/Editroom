@@ -36,8 +36,8 @@ scripts/build-cn.sh --english  界面保持英文的构建，用来分清是翻�
 
 都是编译条件，用 Xcode 打开 `Editroom.xcodeproj` 构建时都不成立，行为和上游一样：
 
-1. `App/Updates.swift`、`App/UpdateDriver.swift`：没有 Sparkle 时（`#if canImport(Sparkle)`）用一个什么都不做的 `Updates` 代替。中文版没有更新源，否则自动更新会装回英文的官方版。要更新：`git fetch upstream && git merge upstream/main`，补翻译，重新构建。
-2. `Magic/LocalBrain.swift`：`NO_GENERABLE_MACROS` 时不编译 `RecipeOut`。`@Generable` 和 `@Guide` 的编译器插件只随 Xcode 发放。影响：中文版里“本地”模式不能用苹果智能去读一段自由描述，会提示改用 Claude 或 ChatGPT；靠关键词的本地功能不受影响。
+1. `App/Updates.swift`、`App/UpdateDriver.swift`：没有 Sparkle 时（`#if canImport(Sparkle)`）`Updates` 改为手写检查：直接读和原版同一个 appcast（`SUFeedURL`），发现更新源里有更新的版本时弹窗告知（附发布页和更新内容），但**不安装**——中文版保持不动，直到从源码重新构建。设置里的“自动检查更新”开关和“检查更新…”按钮照常工作。要更新：`git fetch upstream && git merge upstream/main`，补翻译，重新构建。
+2. `Magic/LocalBrain.swift`：`@Generable` 和 `@Guide` 的编译器插件只随 Xcode 发放，命令行工具没有。`NO_GENERABLE_MACROS` 时 `RecipeOut` 改为手写 `Generable` 一致（同样的字段、描述和取值范围写进 `generationSchema`），所以中文版“本地”模式照样能用苹果智能读一段自由描述。
 3. `Engine/SceneTags.swift`：`NO_SDK_27` 时不编译用苹果智能给画面打标签的那一段，它要 macOS 27 的 SDK。画面标签仍由 Vision 提供。
 4. `App/SelfTest.swift`：补了 `import VideoToolbox`，Xcode 27 的 SDK 恰好间接导出了它，Xcode 26 的没有。
 5. `Model/EditorModel.swift`：`EDITROOM_CN` 时恢复文件名带 “CN”，和原版的互不覆盖：两个应用共用 `Editroom/Recovery` 文件夹，而一个空的标签页会清掉同名的恢复文件。
@@ -46,7 +46,7 @@ scripts/build-cn.sh --english  界面保持英文的构建，用来分清是翻�
 ## 已知限制
 
 - 灵感菜单里的示例提示词是英文。它们会原样填进输入框，本地模式靠里面的英文关键词来认出要求。
-- 本地模式只认英文关键词；用中文描述要改什么，需要 Claude、ChatGPT 或 Gemini。
+- 本地模式的关键词匹配仍只认英文；自由描述（含中文）可由本地模式的苹果智能读取，Claude、ChatGPT 或 Gemini 仍是可选。
 - 两个应用共用 `~/Library/Application Support/Editroom/` 下的缓存（缩略图、转写、画面分析）。在中文版里打开“允许 AI 应用在 Editroom 里剪辑”，改写的是和原版同一份代理连接配置。
 - 调色预设的名字（Warm film 这些）保持英文，Claude 是按名字选它们的。
 - AI 代理（ZCode、Claude Code、Antigravity、Codex）连的是同一个本地端口：只开着一个版本时连的就是它，两个都开着时连的是先打开的那个。

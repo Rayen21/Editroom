@@ -45,7 +45,8 @@ set -- "$SRC"/*/*.swift
 echo "Compiling $# Swift files…"
 # Xcode 27's SDK makes @State a macro whose plugin ships with Xcode only. Xcode 26's still has it as a property
 # wrapper, and the sources build with Xcode 26 or later: so build against the newest Xcode 26 SDK. What that SDK
-# doesn't have is left out by NO_GENERABLE_MACROS (RecipeOut in LocalBrain.swift) and NO_SDK_27 (SceneTags.describe).
+# doesn't have is worked around: NO_GENERABLE_MACROS makes RecipeOut in LocalBrain.swift conform Generable by
+# hand instead of by macro, and NO_SDK_27 leaves SceneTags.describe out (it needs the macOS 27 SDK to compile).
 SDK="$(xcrun --show-sdk-path)"
 for candidate in "$(dirname "$SDK")"/MacOSX26.*.sdk; do
   [ -d "$candidate" ] && SDK="$candidate"
@@ -78,7 +79,10 @@ else
   for spec in "16 1" "16 2" "32 1" "32 2" "128 1" "128 2" "256 1" "256 2" "512 1" "512 2"; do
     set -- $spec
     px=$(( $1 * $2 ))
-    cp "$ROOT/Editroom/Assets.xcassets/AppIcon.appiconset/icon_$1x$1@$2x.png" "$ICONSET/icon_${px}x${px}$2x.png"
+    # iconutil names by pixels: a 16-point icon at 1x is icon_16x16.png, at 2x icon_32x32@2x.png.
+    dst="icon_${px}x${px}.png"
+    [ "$2" = 2 ] && dst="icon_${px}x${px}@2x.png"
+    cp "$ROOT/Editroom/Assets.xcassets/AppIcon.appiconset/icon_$1x$1@$2x.png" "$ICONSET/$dst"
   done
   iconutil -c icns "$ICONSET" -o "$APP/Contents/Resources/AppIcon.icns"
 fi
