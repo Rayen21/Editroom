@@ -1,0 +1,53 @@
+name: Build Editroom CN
+
+# Builds the Chinese edition (scripts/build-cn.sh: English sources + CN/translations applied to a
+# copy at build time, compiled with swiftc) and uploads "Editroom CN.app" as a zip artifact.
+# Ad hoc signed, so the first launch on a Mac needs a right-click → Open (or 系统设置 → 隐私与安全性 → 仍要打开).
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-cn
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Toolchain info
+        run: |
+          xcodebuild -version || true
+          xcrun --show-sdk-path || true
+          python3 --version
+
+      - name: Build the Chinese edition
+        run: |
+          ./scripts/build-cn.sh
+          # Strings the translation table hasn't got (new upstream wording stays English).
+          python3 CN/apply_translations.py --report > build/untranslated.txt || true
+
+      - name: Package
+        run: |
+          cd build
+          ditto -c -k --keepParent "Editroom CN.app" "Editroom-CN.zip"
+          shasum -a 256 Editroom-CN.zip > Editroom-CN.zip.sha256
+          cat Editroom-CN.zip.sha256
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Editroom-CN
+          path: |
+            build/Editroom-CN.zip
+            build/Editroom-CN.zip.sha256
+            build/untranslated.txt
+          if-no-files-found: error
