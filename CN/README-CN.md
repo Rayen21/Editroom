@@ -50,3 +50,5 @@ scripts/build-cn.sh --english  界面保持英文的构建，用来分清是翻�
 - 两个应用共用 `~/Library/Application Support/Editroom/` 下的缓存（缩略图、转写、画面分析）。在中文版里打开“允许 AI 应用在 Editroom 里剪辑”，改写的是和原版同一份代理连接配置。
 - 调色预设的名字（Warm film 这些）保持英文，Claude 是按名字选它们的。
 - AI 代理（ZCode、Claude Code、Antigravity、Codex）连的是同一个本地端口：只开着一个版本时连的就是它，两个都开着时连的是先打开的那个。
+
+> 详细的翻译文件规则与增改流程、本地构建步骤、官方更新流程与备份路线：见 `CN/翻译与构建指南.md`。
