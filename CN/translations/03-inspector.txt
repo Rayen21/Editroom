@@ -379,3 +379,15 @@ RGB 分量
 更饱满
 === Phone Call
 电话音质
+
+# 检查器 › 播放 › 录音选择（v1.7 新增）。术语：录音 recording · 单声道 mono · 立体声 stereo
+=== Recording
+录音
+===  (mono)
+ （单声道）
+===  (stereo)
+ （立体声）
+=== Recording \(n + 1)
+录音 \(n + 1)
+=== Which of the file's recordings this clip plays
+该片段播放文件中的哪一路录音

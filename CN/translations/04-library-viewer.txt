@@ -145,3 +145,7 @@
 另有 \(hidden.count) 个标签页
 === \($0) speech can't be transcribed on this Mac yet
 这台 Mac 暂时无法转写\($0)语音
+
+# 监视器 › 传送条（v1.7 新增）
+=== Playback Speed: click for normal speed
+播放速度：点击恢复正常速度

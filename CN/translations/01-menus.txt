@@ -185,3 +185,9 @@
 使用 
 === , licensed under the 
 ，许可证为 
+
+# 显示菜单 › 播放速度（v1.7 新增）
+=== Playback Speed
+播放速度
+=== 1× (Normal)
+1×（正常）

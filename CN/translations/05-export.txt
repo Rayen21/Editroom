@@ -121,3 +121,7 @@ Editroom 专有的效果（调色、人声隔离、均衡器、变速曲线）�
 导出卡住了——视频编码器停止响应。请试试降低分辨率或缩短分段后重新导出。
 === Export stalled — macOS stopped reading the video. Try exporting again, at a lower resolution or in a shorter segment.
 导出卡住了——macOS 停止读取视频。请试试降低分辨率或缩短分段后重新导出。
+
+# XML 摘要 › 录音选择（v1.7 新增）
+=== Recording choices aren't included: pick them again in the other app
+录音选择未包含：请在其他应用中重新选择
